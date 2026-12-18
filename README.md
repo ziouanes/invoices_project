@@ -1,78 +1,95 @@
-<p align="center"><img src="https://res.cloudinary.com/dtfbvvkyp/image/upload/v1566331377/laravel-logolockup-cmyk-red.svg" width="400"></p>
+# Invoices Management System
 
-<p align="center">
-<a href="https://travis-ci.org/laravel/framework"><img src="https://travis-ci.org/laravel/framework.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://poser.pugx.org/laravel/framework/d/total.svg" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://poser.pugx.org/laravel/framework/v/stable.svg" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://poser.pugx.org/laravel/framework/license.svg" alt="License"></a>
-</p>
+A Laravel 7 web application for managing invoices, organized by sections (banks or departments) and products. It tracks payment status, keeps a history of each invoice, stores attachments, produces reports and controls access with roles and permissions. The interface is in Arabic and uses a right-to-left admin dashboard template.
 
-## About Laravel
+## Features
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- Authentication (login and registration) with Laravel UI; the home page redirects signed-in users to the dashboard
+- Sections and products management (each product belongs to a section)
+- Invoices: create, edit, delete, with invoice number, invoice and due dates, section, product, collection amount, commission, discount, VAT rate and value, total and notes
+- Products list loaded dynamically for the selected section
+- Payment status workflow: unpaid, paid and partially paid, with payment date; every status change is recorded in the invoice details history
+- Lists of paid, unpaid and partially paid invoices
+- File attachments per invoice, stored in `public/Attachments/<invoice number>`, with view, download and delete
+- Archive: invoices can be archived (soft delete), restored or permanently deleted
+- Printable invoice page
+- Export of all invoices to Excel
+- Invoice report (by status and date range, or by invoice number) and customer report (by section, product and date range)
+- Users management and roles/permissions with spatie/laravel-permission; each menu item and action is protected by a permission
+- Database notification sent to users when an invoice is created
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Tech Stack
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- PHP ^7.2.5
+- Laravel 7, laravel/ui 2.4
+- spatie/laravel-permission ^3.18
+- maatwebsite/excel ^3.1
+- laravelcollective/html ^6.2
+- MySQL
+- Blade templates with a Bootstrap-based admin template, Laravel Mix
 
-## Learning Laravel
+## Project Structure
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+```
+app/
+  Http/Controllers/    Invoices, InvoicesDetails, InvoiceAttachments, InvoiceAchive (archive),
+                       Sections, Products, Invoices_Report, Customers_report, User, Role, Admin
+  Exports/InvoicesExport.php
+  Notifications/       Invoice notifications
+  invoices.php, invoices_details.php, invoice_attachments.php, sections.php, products.php
+database/
+  migrations/          Sections, invoices, products, invoice details, attachments, permissions, notifications
+  seeds/               PermissionTableSeeder, CreateAdminUserSeeder
+resources/views/
+  invoices/            List, add, edit, details, status update, paid/unpaid/partial, archive, print
+  reports/             Invoice and customer reports
+  users/, roles/       User and role management
+routes/web.php
+```
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains over 1500 video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## Getting Started
 
-## Laravel Sponsors
+### Prerequisites
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the Laravel [Patreon page](https://patreon.com/taylorotwell).
+- PHP 7.2.5 or newer and Composer
+- MySQL
+- Node.js and npm (only to rebuild front-end assets)
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Cubet Techno Labs](https://cubettech.com)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[British Software Development](https://www.britishsoftware.co)**
-- **[Webdock, Fast VPS Hosting](https://www.webdock.io/en)**
-- **[DevSquad](https://devsquad.com)**
-- [UserInsights](https://userinsights.com)
-- [Fragrantica](https://www.fragrantica.com)
-- [SOFTonSOFA](https://softonsofa.com/)
-- [User10](https://user10.com)
-- [Soumettre.fr](https://soumettre.fr/)
-- [CodeBrisk](https://codebrisk.com)
-- [1Forge](https://1forge.com)
-- [TECPRESSO](https://tecpresso.co.jp/)
-- [Runtime Converter](http://runtimeconverter.com/)
-- [WebL'Agence](https://weblagence.com/)
-- [Invoice Ninja](https://www.invoiceninja.com)
-- [iMi digital](https://www.imi-digital.de/)
-- [Earthlink](https://www.earthlink.ro/)
-- [Steadfast Collective](https://steadfastcollective.com/)
-- [We Are The Robots Inc.](https://watr.mx/)
-- [Understand.io](https://www.understand.io/)
-- [Abdel Elrafa](https://abdelelrafa.com)
-- [Hyper Host](https://hyper.host)
-- [Appoly](https://www.appoly.co.uk)
-- [OP.GG](https://op.gg)
+### Installation
 
-## Contributing
+```bash
+composer install
+cp .env.example .env
+php artisan key:generate
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Set your database credentials in `.env`, then create the tables and seed the permissions:
 
-## Code of Conduct
+```bash
+php artisan migrate
+php artisan db:seed --class=PermissionTableSeeder
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+`CreateAdminUserSeeder` creates an `owner` role with all permissions and assigns it to a first user. Set your own name, email and password in `database/seeds/CreateAdminUserSeeder.php`, then run:
 
-## Security Vulnerabilities
+```bash
+php artisan db:seed --class=CreateAdminUserSeeder
+php artisan serve
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+## Usage
 
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+| Route | Description |
+| --- | --- |
+| `/` | Login page (redirects to `/home` when signed in) |
+| `/home` | Dashboard |
+| `/sections`, `/products` | Sections and products |
+| `/invoices` | Invoice list, add and edit |
+| `/InvoicesDetails/{id}` | Invoice details, history and attachments |
+| `/Status_show/{id}` | Change payment status |
+| `/Invoice_Paid`, `/Invoice_UnPaid`, `/Invoice_Partial` | Invoices by status |
+| `/Archive` | Archived invoices |
+| `/Print_invoice/{id}` | Printable invoice |
+| `/export_invoices` | Download invoices as Excel |
+| `/invoices_report`, `/customers_report` | Reports |
+| `/users`, `/roles` | Users and roles (authenticated) |
